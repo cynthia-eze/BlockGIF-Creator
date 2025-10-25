@@ -1,0 +1,293 @@
+# ChainGIF Studio - Decentralized GIF Creation Platform
+
+A comprehensive Clarity smart contract for creating, managing, and sharing animated GIFs as NFTs on the Stacks blockchain. ChainGIF Studio enables users to mint GIF NFTs with custom animations, manage visibility settings, build social profiles, and engage with content through likes and views.
+
+## Table of Contents
+
+- [Features](#features)
+- [Contract Overview](#contract-overview)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Functions](#functions)
+- [Data Structures](#data-structures)
+- [Error Codes](#error-codes)
+
+## Features
+
+### Core Functionality
+- **GIF NFT Minting**: Create animated GIFs with multiple frames and custom timing
+- **Social Engagement**: Like system with engagement tracking
+- **User Profiles**: Custom usernames and creator reputation
+- **Visibility Control**: Public/private animation settings
+- **View Tracking**: Monitor animation popularity
+- **Portfolio Management**: Track user-created animations
+- **Monetization**: Platform fees for GIF creation
+
+### Technical Features
+- Decentralized storage of animation metadata
+- Frame-by-frame animation support (up to 100 frames)
+- Customizable canvas dimensions (1-2048 pixels)
+- Adjustable frame timing (50-5000ms per frame)
+- Category tagging system (up to 10 tags)
+- Username uniqueness enforcement
+- Platform pause/unpause capability
+
+## Contract Overview
+
+ChainGIF Studio is built on the Stacks blockchain using the Clarity smart contract language. It provides a complete ecosystem for animated GIF creation and social interaction without relying on centralized servers.
+
+### Key Components
+
+1. **Animation Registry**: Stores all GIF metadata including frames, dimensions, and settings
+2. **User Profiles**: Manages creator information and reputation
+3. **Engagement System**: Tracks likes and social interactions
+4. **Portfolio Tracking**: Links animations to their creators
+5. **Username Registry**: Ensures unique usernames across the platform
+
+## Installation
+
+### Prerequisites
+- Stacks blockchain node or access to a Stacks testnet/mainnet
+- Clarinet (for local development and testing)
+- Stacks CLI
+
+### Deployment Steps
+
+1. Clone the repository:
+```bash
+git clone https://github.com/your-repo/chaingif-studio.git
+cd chaingif-studio
+```
+
+2. Install dependencies:
+```bash
+npm install
+```
+
+3. Test the contract:
+```bash
+clarinet test
+```
+
+4. Deploy to testnet:
+```bash
+clarinet deploy --testnet
+```
+
+5. Deploy to mainnet:
+```bash
+clarinet deploy --mainnet
+```
+
+## Usage
+
+### Creating an Animated GIF
+
+```clarity
+(contract-call? .ChainGIF-Studio create-new-animated-gif
+  "My First GIF"                    ;; title
+  "A cool animated GIF"             ;; description
+  (list "frame1.png" "frame2.png")  ;; frame URLs
+  u100                              ;; 100ms per frame
+  u500                              ;; 500px width
+  u500                              ;; 500px height
+  true                              ;; publicly visible
+  (list "art" "animation")          ;; tags
+)
+```
+
+### Liking an Animation
+
+```clarity
+(contract-call? .ChainGIF-Studio like-animation u1)
+```
+
+### Registering a Username
+
+```clarity
+(contract-call? .ChainGIF-Studio register-username "coolcreator")
+```
+
+### Updating Animation Visibility
+
+```clarity
+(contract-call? .ChainGIF-Studio update-animation-visibility u1 false)
+```
+
+### Recording a View
+
+```clarity
+(contract-call? .ChainGIF-Studio record-animation-view u1)
+```
+
+## Functions
+
+### Public Functions
+
+#### Animation Management
+
+**`create-new-animated-gif`**
+Creates a new animated GIF NFT with specified parameters.
+
+Parameters:
+- `gif-title` (string-ascii 64): Title of the animation
+- `gif-description` (string-ascii 256): Description text
+- `frame-urls` (list 100 string-ascii 128): List of frame URLs
+- `frame-delay-milliseconds` (uint): Delay between frames
+- `canvas-width-pixels` (uint): Canvas width
+- `canvas-height-pixels` (uint): Canvas height
+- `should-be-public` (bool): Visibility setting
+- `category-tags` (list 10 string-ascii 32): Content tags
+
+Returns: `(ok uint)` with the new animation ID
+
+**`update-animation-visibility`**
+Changes the public/private status of an animation.
+
+Parameters:
+- `target-animation-id` (uint): Animation to update
+- `new-visibility-setting` (bool): New visibility status
+
+Returns: `(ok true)`
+
+**`record-animation-view`**
+Increments the view counter for a public animation.
+
+Parameters:
+- `target-animation-id` (uint): Animation being viewed
+
+Returns: `(ok true)`
+
+#### Social Features
+
+**`like-animation`**
+Adds a like to an animation from the current user.
+
+Parameters:
+- `target-animation-id` (uint): Animation to like
+
+Returns: `(ok true)`
+
+#### User Profile
+
+**`register-username`**
+Registers a unique username for the caller.
+
+Parameters:
+- `desired-username` (string-ascii 32): Username to register
+
+Returns: `(ok true)`
+
+#### Admin Functions
+
+**`set-gif-creation-fee`**
+Updates the platform creation fee (owner only).
+
+Parameters:
+- `new-fee-in-microstx` (uint): New fee amount
+
+Returns: `(ok true)`
+
+**`toggle-platform-active-status`**
+Pauses or unpauses the platform (owner only).
+
+Returns: `(ok bool)` with current status
+
+**`withdraw-platform-funds`**
+Withdraws accumulated fees (owner only).
+
+Parameters:
+- `amount-in-microstx` (uint): Amount to withdraw
+
+Returns: `(ok uint)` with withdrawn amount
+
+### Read-Only Functions
+
+**`get-animation-details`**
+Retrieves full metadata for an animation.
+
+**`get-animation-engagement-stats`**
+Returns like count and liker list.
+
+**`get-user-animation-portfolio`**
+Lists all animations created by a user.
+
+**`get-user-profile`**
+Returns user profile information.
+
+**`get-current-creation-fee`**
+Returns the current GIF creation fee.
+
+**`get-next-animation-id`**
+Returns the next available animation ID.
+
+**`get-platform-status`**
+Returns whether the platform is active.
+
+**`has-user-liked-animation`**
+Checks if a user has liked a specific animation.
+
+**`does-animation-exist`**
+Verifies if an animation ID exists.
+
+**`is-username-available`**
+Checks if a username is available.
+
+**`get-username-owner`**
+Returns the principal that owns a username.
+
+## Data Structures
+
+### Animation Metadata
+```clarity
+{
+  creator-principal-address: principal,
+  gif-title-string: (string-ascii 64),
+  gif-description-text: (string-ascii 256),
+  animation-frame-urls: (list 100 (string-ascii 128)),
+  milliseconds-per-frame: uint,
+  canvas-width-pixels: uint,
+  canvas-height-pixels: uint,
+  block-height-at-creation: uint,
+  is-publicly-visible: bool,
+  content-category-tags: (list 10 (string-ascii 32)),
+  cumulative-view-count: uint
+}
+```
+
+### User Profile
+```clarity
+{
+  chosen-username-string: (string-ascii 32),
+  total-gifs-created-count: uint,
+  total-likes-received-count: uint,
+  block-height-when-profile-created: uint,
+  is-verified-creator: bool
+}
+```
+
+### Engagement Data
+```clarity
+{
+  number-of-likes: uint,
+  list-of-users-who-liked: (list 1000 principal)
+}
+```
+
+## Error Codes
+
+| Code | Constant | Description |
+|------|----------|-------------|
+| u100 | ERR-ONLY-CONTRACT-OWNER-CAN-ACCESS | Only contract owner can perform this action |
+| u101 | ERR-ANIMATION-DOES-NOT-EXIST | Animation ID not found |
+| u102 | ERR-USER-NOT-AUTHORIZED | User lacks permission |
+| u103 | ERR-DUPLICATE-ENTRY-FOUND | Duplicate entry detected |
+| u104 | ERR-INVALID-PARAMETERS-PROVIDED | Invalid input parameters |
+| u105 | ERR-INSUFFICIENT-FUNDS-FOR-PAYMENT | Insufficient STX for payment |
+| u106 | ERR-PLATFORM-IS-PAUSED | Platform operations paused |
+| u107 | ERR-USER-ALREADY-LIKED-THIS-ANIMATION | User already liked this animation |
+| u108 | ERR-CANNOT-ACCESS-PRIVATE-ANIMATION | Private animation access denied |
+| u109 | ERR-FRAME-COUNT-OUT-OF-RANGE | Frame count invalid |
+| u110 | ERR-DIMENSIONS-OUT-OF-VALID-RANGE | Dimensions out of range |
+| u111 | ERR-TIMING-PARAMETERS-INVALID | Frame timing invalid |
+| u112 | ERR-USERNAME-NOT-AVAILABLE | Username already taken |
